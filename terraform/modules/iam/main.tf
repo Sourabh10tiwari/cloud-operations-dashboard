@@ -1,4 +1,3 @@
-
 # Trust policy allowing ECS tasks to assume these roles
 data "aws_iam_policy_document" "ecs_task_assume_role" {
   statement {

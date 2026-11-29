@@ -1,4 +1,3 @@
-
 resource "aws_ecr_repository" "app" {
   name                 = "cloud-operations-dashboard"
   image_tag_mutability = "MUTABLE"
