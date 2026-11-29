@@ -1,13 +1,13 @@
 resource "aws_security_group" "ecs" {
   name        = "cloudops-ecs-sg"
   description = "Security group for Cloud Operations Dashboard"
-  vpc_id      = "vpc-0e544ef52c7b9c352"
+  vpc_id      = var.vpc_id
 
   ingress {
     from_port   = 5000
     to_port     = 5000
     protocol    = "tcp"
-    cidr_blocks = ["103.147.160.2/32"]
+    cidr_blocks = [var.allowed_ip]
   }
 
   egress {

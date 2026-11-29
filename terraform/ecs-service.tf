@@ -17,11 +17,7 @@ resource "aws_ecs_service" "dashboard" {
   }
 
   network_configuration {
-    subnets = [
-      "subnet-05f34da1fc10b394d",
-      "subnet-0ca2ea20c977c98fa",
-      "subnet-0cc0939ec7a03b1ed"
-    ]
+    subnets = var.subnet_ids
 
     security_groups = [
       aws_security_group.ecs.id
@@ -31,7 +27,7 @@ resource "aws_ecs_service" "dashboard" {
   }
 
   enable_ecs_managed_tags = true
-  enable_execute_command = false
+  enable_execute_command  = false
 
   propagate_tags = "NONE"
 

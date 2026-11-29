@@ -17,7 +17,7 @@ resource "aws_ecs_task_definition" "dashboard" {
   container_definitions = jsonencode([
     {
       name      = "cloudops-dashboard"
-      image     = "594559484710.dkr.ecr.ap-southeast-2.amazonaws.com/cloud-operations-dashboard:v1"
+      image     = var.container_image
       cpu       = 0
       essential = true
 
@@ -44,7 +44,7 @@ resource "aws_ecs_task_definition" "dashboard" {
         options = {
           "awslogs-group"         = "/ecs/cloudops-dashboard"
           "awslogs-create-group"  = "true"
-          "awslogs-region"        = "ap-southeast-2"
+          "awslogs-region"        = var.aws_region
           "awslogs-stream-prefix" = "ecs"
         }
 
