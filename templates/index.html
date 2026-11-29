@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Operations Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="logo">☁ CloudOps</div>
+            <nav>
+                <a class="active" href="/">Overview</a>
+                <a href="#services">Services</a>
+                <a href="#activity">Activity Logs</a>
+            </nav>
+            <div class="sidebar-footer">Cloud Operations</div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>Dashboard Overview</h1>
+                    <p>Monitor your application and infrastructure health</p>
+                </div>
+                <div class="environment">
+                    <span class="status-dot"></span>
+                    <span>LOCAL ENVIRONMENT</span>
+                </div>
+            </header>
+
+            <section class="welcome">
+                <div>
+                    <h2>Welcome to CloudOps</h2>
+                    <p>Here's what's happening with your application today.</p>
+                </div>
+                <span id="last-updated">Checking status...</span>
+            </section>
+
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-label">Application Health</span>
+                    <h2 id="health-status">Checking...</h2>
+                    <span class="metric-note">Backend health check</span>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-label">Application Status</span>
+                    <h2 id="app-status">Checking...</h2>
+                    <span class="metric-note">Service availability</span>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-label">CPU Utilization</span>
+                    <h2>--</h2>
+                    <span class="metric-note">Metrics integration pending</span>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-label">Memory Utilization</span>
+                    <h2>--</h2>
+                    <span class="metric-note">Metrics integration pending</span>
+                </div>
+            </section>
+
+            <section class="content-grid">
+                <div class="panel" id="services">
+                    <div class="panel-heading">
+                        <h3>Service Health</h3>
+                        <span class="live-label">LIVE CHECK</span>
+                    </div>
+
+                    <div class="service-row">
+                        <span>Flask Application</span>
+                        <span class="service-status" id="flask-status">Checking...</span>
+                    </div>
+
+                    <div class="service-row">
+                        <span>Health Endpoint</span>
+                        <span class="service-status" id="endpoint-status">Checking...</span>
+                    </div>
+                </div>
+
+                <div class="panel" id="activity">
+                    <div class="panel-heading">
+                        <h3>Recent Activity</h3>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-dot"></span>
+                        <div>
+                            <strong>Dashboard initialized</strong>
+                            <p>CloudOps monitoring interface loaded</p>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <span class="activity-dot"></span>
+                        <div>
+                            <strong>Backend health check</strong>
+                            <p id="activity-status">Waiting for response...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer>
+                Cloud Operations Dashboard <span>•</span> Portfolio Project
+            </footer>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

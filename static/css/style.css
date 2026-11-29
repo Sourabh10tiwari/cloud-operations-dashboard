@@ -1,0 +1,273 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #0b1120;
+    color: #e5e7eb;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 240px;
+    background: #111a2e;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #243047;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 700;
+    color: #60a5fa;
+    margin-bottom: 45px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sidebar nav a {
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #1e3a5f;
+    color: #60a5fa;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Main content */
+.main-content {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+}
+
+.topbar,
+.welcome,
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar h1 {
+    font-size: 26px;
+    margin-bottom: 7px;
+}
+
+.topbar p,
+.welcome p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.environment {
+    background: #172b35;
+    color: #4ade80;
+    padding: 9px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.status-dot,
+.activity-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.welcome {
+    margin: 38px 0 24px;
+    background: linear-gradient(110deg, #172c4b, #17243a);
+    padding: 25px;
+    border: 1px solid #294365;
+    border-radius: 12px;
+}
+
+.welcome h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+#last-updated {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* Metric cards */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.metric-card,
+.panel {
+    background: #111a2e;
+    border: 1px solid #243047;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.metric-label {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.metric-card h2 {
+    font-size: 25px;
+    margin: 18px 0 10px;
+    color: #60a5fa;
+}
+
+.metric-note {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Lower panels */
+.content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.panel-heading {
+    margin-bottom: 25px;
+}
+
+.panel-heading h3 {
+    font-size: 16px;
+}
+
+.live-label {
+    color: #4ade80;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.service-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-top: 1px solid #243047;
+    font-size: 13px;
+}
+
+.service-status {
+    color: #fbbf24;
+    font-size: 12px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.activity-item .activity-dot {
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+.activity-item strong {
+    font-size: 13px;
+}
+
+.activity-item p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+footer {
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+    margin-top: 35px;
+}
+
+footer span {
+    margin: 0 5px;
+}
+
+/* Responsive layout */
+@media (max-width: 1000px) {
+    .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 75px;
+        padding: 20px 10px;
+    }
+
+    .logo {
+        font-size: 12px;
+        margin-bottom: 30px;
+    }
+
+    .sidebar nav a {
+        font-size: 11px;
+        padding: 10px 5px;
+        text-align: center;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        padding: 20px 14px;
+    }
+
+    .topbar,
+    .welcome {
+        align-items: flex-start;
+        gap: 15px;
+        flex-direction: column;
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 450px) {
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+}
