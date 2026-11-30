@@ -45,5 +45,22 @@ pipeline {
                 }
             }
         }
+
+        stage('ECS Access Verification') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-ecr-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh '''
+                        aws ecs describe-task-definition \
+                            --task-definition cloudops-dashboard-task \
+                            --region "$AWS_REGION" \
+                            --query 'taskDefinition.{Family:family,Revision:revision}'
+                    '''
+                }
+            }
+        }
     }
 }
