@@ -114,4 +114,8 @@ resource "aws_ecs_service" "dashboard" {
 
   propagate_tags                = "NONE"
   availability_zone_rebalancing = "ENABLED"
+
+  lifecycle {
+    ignore_changes = [task_definition]
+  }
 }

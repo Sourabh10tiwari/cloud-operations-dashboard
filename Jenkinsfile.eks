@@ -1,0 +1,107 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(
+            name: 'IMAGE_TAG',
+            defaultValue: 'jenkins-4',
+            description: 'Existing Docker image tag in ECR'
+        )
+    }
+
+    environment {
+        AWS_REGION = 'ap-southeast-2'
+        ECR_REPOSITORY = 'cloud-operations-dashboard'
+        EKS_CLUSTER = 'cloudops-eks'
+        K8S_NAMESPACE = 'default'
+        HELM_RELEASE = 'cloudops-dashboard-helm'
+    }
+
+    stages {
+        stage('Verify Tools') {
+            steps {
+                sh '''
+                    set -eu
+                    aws --version
+                    kubectl version --client
+                    helm version
+                '''
+            }
+        }
+
+        stage('Verify ECR Image') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-ecr-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh '''
+                        set -eu
+
+                        AWS_ACCOUNT_ID=$(aws sts get-caller-identity \
+                            --query Account --output text)
+
+                        ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+                        aws ecr describe-images \
+                            --repository-name "$ECR_REPOSITORY" \
+                            --image-ids imageTag="$IMAGE_TAG" \
+                            --region "$AWS_REGION"
+
+                        echo "Verified image: $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+                    '''
+                }
+            }
+        }
+
+        stage('Configure EKS Access') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-ecr-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh '''
+                        set -eu
+
+                        aws eks update-kubeconfig \
+                            --region "$AWS_REGION" \
+                            --name "$EKS_CLUSTER"
+
+                        kubectl get nodes
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to EKS') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-ecr-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh '''
+                        set -eu
+
+                        AWS_ACCOUNT_ID=$(aws sts get-caller-identity \
+                            --query Account --output text)
+
+                        ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+                        helm upgrade --install "$HELM_RELEASE" \
+                            ./helm/cloudops-dashboard \
+                            --namespace "$K8S_NAMESPACE" \
+                            --set image.repository="$ECR_REGISTRY/$ECR_REPOSITORY" \
+                            --set image.tag="$IMAGE_TAG"
+
+                        kubectl rollout status deployment/"$HELM_RELEASE" \
+                            --namespace "$K8S_NAMESPACE" \
+                            --timeout=180s
+                    '''
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+aws_region  = "YOUR_AWS_REGION"
+image_tag   = "YOUR_ECR_IMAGE_TAG"
+vpc_id      = "YOUR_VPC_ID"
+
+subnet_ids = [
+  "YOUR_SUBNET_ID_1",
+  "YOUR_SUBNET_ID_2"
+]
+
+allowed_ip = "YOUR_PUBLIC_IP/32"

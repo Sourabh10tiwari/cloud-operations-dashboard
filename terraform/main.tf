@@ -6,6 +6,9 @@ terraform {
       version = "~> 6.0"
     }
   }
+
+  backend "s3" {}
+
 }
 
 provider "aws" {
@@ -24,7 +27,7 @@ module "ecs" {
   source = "./modules/ecs"
 
   aws_region         = var.aws_region
-  container_image    = var.container_image
+  container_image    = "${module.ecr.repository_url}:${var.image_tag}"
   vpc_id             = var.vpc_id
   subnet_ids         = var.subnet_ids
   allowed_ip         = var.allowed_ip

@@ -1,0 +1,64 @@
+replicaCount: 3
+
+image:
+  repository: cloud-operations-dashboard
+  pullPolicy: Always
+  tag: "4"
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+
+service:
+  type: ClusterIP
+  port: 5000
+
+ingress:
+  enabled: false
+
+config:
+  APP_ENV: production
+  LOG_LEVEL: DEBUG
+
+existingSecret: cloudops-secret
+secretKey: DB_PASSWORD
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: http
+  failureThreshold: 10
+  periodSeconds: 5
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 15
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+autoscaling:
+  enabled: false
+
+httpRoute:
+  enabled: false
