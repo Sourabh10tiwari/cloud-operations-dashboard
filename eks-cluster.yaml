@@ -1,0 +1,25 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: cloudops-eks
+  region: ap-southeast-2
+  version: "1.37"
+
+vpc:
+  clusterEndpoints:
+    publicAccess: true
+    privateAccess: true
+  publicAccessCIDRs:
+    - "YOUR_PUBLIC_IP/32"
+  nat:
+    gateway: Disable
+
+managedNodeGroups:
+  - name: cloudops-ng
+    instanceType: t3.small
+    desiredCapacity: 1
+    minSize: 1
+    maxSize: 1
+    privateNetworking: false
+    volumeSize: 20
