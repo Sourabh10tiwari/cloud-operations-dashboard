@@ -14,30 +14,7 @@ A containerized Flask application with Docker, AWS infrastructure provisioning, 
 
 **Infrastructure ownership:** Terraform does not create the VPC, subnets, or EKS cluster. The ECS Terraform configuration uses an existing VPC and subnet IDs supplied through variables. The EKS cluster is provisioned separately using `eks-cluster.yaml` and `eksctl`.
 
-## Repository structure
-
-```text
-.
-├── app.py
-├── Dockerfile
-├── compose.yaml
-├── requirements.txt
-├── Jenkinsfile
-├── Jenkinsfile.eks
-├── eks-cluster.yaml
-├── kubernetes/
-├── helm/
-│   └── cloudops-dashboard/
-├── jenkins/
-└── terraform/
-    ├── main.tf
-    ├── backend.hcl.example
-    ├── terraform.tfvars.example
-    └── modules/
-        ├── ecr/
-        ├── ecs/
-        └── iam/
-Prerequisites
+## Prerequisites
 Install and configure the tools required for the part of the project you want to run:
 - Git
 - Docker and Docker Compose
@@ -67,7 +44,7 @@ Alternatively, use Docker Compose:
 docker compose up --build
 
 
-Provision AWS resources with Terraform
+## Provision AWS resources with Terraform
 Terraform provisions the ECR repository, ECS resources, and IAM roles.
 1. Create an S3 bucket for the Terraform remote state. The bucket must exist before Terraform initialization.
 2. Copy the example configuration files:
@@ -127,7 +104,7 @@ The Helm chart includes templates for the application Deployment, Service, Confi
 Jenkins CI/CD
 The root Jenkinsfile contains the pipeline for building and pushing the Docker image and deploying to ECS and EKS.
 
-Before running it:
+## Before running it:
 1. Configure a Jenkins credential with ID aws-ecr-credentials using AWS access key ID and secret access key.
 2. Ensure the Jenkins agent has Docker, AWS CLI, kubectl, and Helm installed and configured.
 3. Give the AWS identity the required ECR, ECS, and EKS permissions.
@@ -141,3 +118,28 @@ Important configuration notes
 - eks-cluster.yaml also contains a placeholder for the public IP allowlist; replace it before creating a cluster.
 - Terraform and eksctl manage different infrastructure components in this project. Do not assume terraform apply creates the EKS cluster.
 - Review AWS resource costs before provisioning. Clean up only resources you own and understand; avoid deleting shared or production infrastructure.
+
+
+## Repository structure
+
+```text
+.
+├── app.py
+├── Dockerfile
+├── compose.yaml
+├── requirements.txt
+├── Jenkinsfile
+├── Jenkinsfile.eks
+├── eks-cluster.yaml
+├── kubernetes/
+├── helm/
+│   └── cloudops-dashboard/
+├── jenkins/
+└── terraform/
+    ├── main.tf
+    ├── backend.hcl.example
+    ├── terraform.tfvars.example
+    └── modules/
+        ├── ecr/
+        ├── ecs/
+        └── iam/
