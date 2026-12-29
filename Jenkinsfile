@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -11,6 +10,10 @@ pipeline {
         ECS_SERVICE = 'cloudops-dashboard-service'
         ECS_TASK_FAMILY = 'cloudops-dashboard-task'
         ECS_CONTAINER_NAME = 'cloudops-dashboard'
+
+        EKS_CLUSTER = 'cloudops-eks'
+        K8S_NAMESPACE = 'default'
+        HELM_RELEASE = 'cloudops-dashboard-helm'
     }
 
     stages {
@@ -28,7 +31,11 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t cloud-operations-dashboard:${BUILD_NUMBER} .'
+                sh '''
+                    set -eu
+                    docker build \
+                        -t "$ECR_REPOSITORY:jenkins-${BUILD_NUMBER}" .
+                '''
             }
         }
 
@@ -40,13 +47,22 @@ pipeline {
                     passwordVariable: 'AWS_SECRET_ACCESS_KEY'
                 )]) {
                     sh '''
-                        aws ecr get-login-password --region "$AWS_REGION" |
-                        docker login --username AWS --password-stdin "$ECR_REGISTRY"
+                        set -eu
 
-                        docker tag cloud-operations-dashboard:${BUILD_NUMBER} \
-                            "$ECR_REGISTRY/$ECR_REPOSITORY:jenkins-${BUILD_NUMBER}"
+                        IMAGE_TAG="jenkins-${BUILD_NUMBER}"
 
-                        docker push "$ECR_REGISTRY/$ECR_REPOSITORY:jenkins-${BUILD_NUMBER}"
+                        aws ecr get-login-password \
+                            --region "$AWS_REGION" |
+                        docker login \
+                            --username AWS \
+                            --password-stdin "$ECR_REGISTRY"
+
+                        docker tag \
+                            "$ECR_REPOSITORY:$IMAGE_TAG" \
+                            "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+                        docker push \
+                            "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
                     '''
                 }
             }
@@ -79,8 +95,6 @@ pipeline {
                     sh '''
                         set -eu
 
-                        echo "Checking current ECS desired count..."
-
                         CURRENT_DESIRED_COUNT=$(aws ecs describe-services \
                             --cluster "$ECS_CLUSTER" \
                             --services "$ECS_SERVICE" \
@@ -88,14 +102,10 @@ pipeline {
                             --query 'services[0].desiredCount' \
                             --output text)
 
-                        echo "Current desired count: $CURRENT_DESIRED_COUNT"
-
                         if [ "$CURRENT_DESIRED_COUNT" != "0" ]; then
                             echo "Deployment stopped: expected desired count 0."
                             exit 1
                         fi
-
-                        echo "Retrieving existing task definition..."
 
                         aws ecs describe-task-definition \
                             --task-definition "$ECS_TASK_FAMILY" \
@@ -103,11 +113,7 @@ pipeline {
                             --query 'taskDefinition' \
                             --output json > task-definition.json
 
-                        echo "Preparing updated task definition..."
-
                         python3 jenkins/deploy-to-ecs.py
-
-                        echo "Registering new ECS task definition revision..."
 
                         NEW_TASK_DEFINITION_ARN=$(aws ecs register-task-definition \
                             --cli-input-json file://new-task-definition.json \
@@ -115,18 +121,59 @@ pipeline {
                             --query 'taskDefinition.taskDefinitionArn' \
                             --output text)
 
-                        echo "Registered: $NEW_TASK_DEFINITION_ARN"
-
-                        echo "Updating existing ECS service..."
-
                         aws ecs update-service \
                             --cluster "$ECS_CLUSTER" \
                             --service "$ECS_SERVICE" \
                             --task-definition "$NEW_TASK_DEFINITION_ARN" \
-                            --region "$AWS_REGION" \
-                            --query 'service.{Status:status,DesiredCount:desiredCount,TaskDefinition:taskDefinition}'
+                            --region "$AWS_REGION"
 
                         echo "ECS service update completed."
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to EKS') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'aws-ecr-credentials',
+                    usernameVariable: 'AWS_ACCESS_KEY_ID',
+                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                )]) {
+                    sh '''
+                        set -eu
+
+                        IMAGE_TAG="jenkins-${BUILD_NUMBER}"
+
+                        echo "Configuring EKS access..."
+
+                        aws eks update-kubeconfig \
+                            --region "$AWS_REGION" \
+                            --name "$EKS_CLUSTER"
+
+                        kubectl get nodes
+
+                        echo "Deploying image $IMAGE_TAG to EKS..."
+
+                        helm upgrade --install "$HELM_RELEASE" \
+                            ./helm/cloudops-dashboard \
+                            --namespace "$K8S_NAMESPACE" \
+                            --set image.repository="$ECR_REGISTRY/$ECR_REPOSITORY" \
+                            --set image.tag="$IMAGE_TAG" \
+                            --wait \
+                            --timeout 5m
+
+                        echo "Verifying EKS rollout..."
+
+                        kubectl rollout status \
+                            deployment/"$HELM_RELEASE" \
+                            --namespace "$K8S_NAMESPACE" \
+                            --timeout=180s
+
+                        kubectl get pods \
+                            --namespace "$K8S_NAMESPACE"
+
+                        echo "EKS deployment completed successfully."
                     '''
                 }
             }
